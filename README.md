@@ -120,6 +120,23 @@ hybrid-pq-bench/
 - Diukur di laptop dan Raspberry Pi 5. Bagian Java tidak dijalankan di Pi
   karena JDK-nya masih 21, sedangkan ML-KEM butuh JDK 24 ke atas.
 
+## Status dan kelanjutan
+
+Repo ini berhenti di tahap benchmark dan demo TLS. Hasilnya sudah lengkap untuk
+laptop, Raspberry Pi 5, dan pembanding OpenSSL. Kalau nanti ada hasil baru,
+bagian hasil akan diperbarui.
+
+Sisanya terbuka untuk siapa saja yang mau melanjutkan:
+
+- mengukur Rust dan OpenSSL dengan harness yang sama (C dengan libcrypto),
+  karena sekarang cara pengukurannya masih berbeda
+- menambah perbandingan di perangkat lain, misalnya OBU dengan CPU lebih lemah
+- sertifikat composite setelah draft IETF-nya stabil
+
+Cara lanjut: fork, buat branch, jalankan `./run.sh`, lalu kirim pull request.
+Kalau angkanya berbeda di perangkatmu, itu justru berguna. Sertakan
+`results/*.jsonl` dan spesifikasi perangkatnya supaya bisa dibandingkan.
+
 ## Referensi
 
 - NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA)
