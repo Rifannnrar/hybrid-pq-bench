@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 PI="${PI:?set PI=user@host dulu}"
 DEST="${DEST:-hybrid-pq-bench}"
 
-if ! ssh -o BatchMode=yes -o ConnectTimeout=6 "$PI" true 2>/dev/null; then
+if ! ssh -o ConnectTimeout=6 -o NumberOfPasswordPrompts=1 "$PI" true 2>/dev/null; then
   echo "tidak bisa SSH ke $PI" >&2
   exit 1
 fi

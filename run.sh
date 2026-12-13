@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 mkdir -p results
 
 echo "== build Rust (bench + tls-server) =="
-(cd rust && cargo build --release --quiet)
+(cd rust && cargo build --release --quiet && cargo build --release --quiet --features tls --bin tls-server)
 
 echo "== build Java =="
 (cd java && javac -d out HybridPqBench.java)
