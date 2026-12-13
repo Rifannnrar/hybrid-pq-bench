@@ -1,0 +1,14 @@
+{
+  "ecdsa_p256": {
+    "der": 376,
+    "spki": 91,
+    "sig": 71
+  },
+  "mldsa65": {
+    "der": 5502,
+    "spki": 1974,
+    "sig": 3310
+  },
+  "composite_estimate": 5664,
+  "overhead": 218
+}

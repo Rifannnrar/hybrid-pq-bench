@@ -1,0 +1,5 @@
+{"impl":"java","variant":"x25519","iters":500,"wire_c2s":32,"wire_s2c":32,"keygen_us":440.24,"kex_us":887.83,"aes_us":45.83}
+{"impl":"java","variant":"mlkem768","iters":500,"wire_c2s":1184,"wire_s2c":1088,"keygen_us":149.30,"kex_us":380.72,"aes_us":18.25}
+{"impl":"java","variant":"hybrid","iters":500,"wire_c2s":1216,"wire_s2c":1120,"keygen_us":261.39,"kex_us":828.49,"aes_us":18.03}
+{"impl":"java","kind":"sig","variant":"ecdsa-p256","iters":500,"keygen_us":417.09,"sign_us":306.00,"verify_us":846.44,"pk_bytes":65,"sig_bytes":64}
+{"impl":"java","kind":"sig","variant":"ml-dsa-65","iters":500,"keygen_us":476.05,"sign_us":783.48,"verify_us":223.67,"pk_bytes":1952,"sig_bytes":3309}

@@ -1,0 +1,21 @@
+[package]
+name = "hybrid-pq-bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ml-kem = "0.2"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+hkdf = "0.12"
+sha2 = "0.10"
+aes-gcm = "0.10"
+ml-dsa = "0.0.4"
+p256 = { version = "0.13", features = ["ecdsa"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "logging"] }
+rustls-pemfile = "2.2.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
