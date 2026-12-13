@@ -1,0 +1,5 @@
+{"impl":"openssl-pi","variant":"x25519","iters":"-","wire_c2s":32,"wire_s2c":32,"keygen_us":57.9,"kex_us":472.4,"aes_us":0.9}
+{"impl":"openssl-pi","variant":"mlkem768","iters":"-","wire_c2s":1184,"wire_s2c":1088,"keygen_us":97.5,"kex_us":283.8,"aes_us":0.9}
+{"impl":"openssl-pi","variant":"hybrid","iters":"-","wire_c2s":1216,"wire_s2c":1120,"keygen_us":155.4,"kex_us":756.2,"aes_us":0.9}
+{"impl":"openssl-pi","kind":"sig","variant":"ecdsa-p256","iters":"-","keygen_us":null,"sign_us":57.3,"verify_us":189.4,"pk_bytes":65,"sig_bytes":64}
+{"impl":"openssl-pi","kind":"sig","variant":"ml-dsa-65","iters":"-","keygen_us":329.6,"sign_us":1887.9,"verify_us":335.6,"pk_bytes":1952,"sig_bytes":3309}

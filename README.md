@@ -40,6 +40,12 @@ Di Raspberry Pi 5 angkanya masih wajar: kex hybrid 863 us, tapi tanda tangan
 ML-DSA-65 naik jadi 6.4 ms, sekitar 6 kali laptop. Verifikasinya tetap murah
 (171 us), jadi beban terberat ada di sisi pengirim.
 
+Angka itu ternyata spesifik crate RustCrypto. Dengan OpenSSL 3.5.5 di Pi yang
+sama, kex hybrid 756 us dan tanda tangan ML-DSA 1.9 ms. Yang tetap sama di kedua
+implementasi: ML-KEM lebih cepat daripada X25519 di perangkat ini (284 us vs
+472 us di OpenSSL), dan AES di OpenSSL jauh lebih cepat (1.16 GB/s) karena
+memakai instruksi AES bawaan ARMv8.
+
 ## Cara jalan
 
 ```bash

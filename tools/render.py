@@ -24,6 +24,10 @@ def load(impl):
     return kex, sig
 
 
+def num(v):
+    return "-" if v is None else "%.1f" % v
+
+
 def kex_table(label, rows):
     if not rows:
         return ""
@@ -36,8 +40,9 @@ def kex_table(label, rows):
     for v in KEX:
         r = rows.get(v)
         if r:
-            out.append("| %s | %d B | %d B | %.1f | %.1f | %.1f |"
-                       % (v, r["wire_c2s"], r["wire_s2c"], r["keygen_us"], r["kex_us"], r["aes_us"]))
+            out.append("| %s | %d B | %d B | %s | %s | %s |"
+                       % (v, r["wire_c2s"], r["wire_s2c"],
+                          num(r.get("keygen_us")), num(r.get("kex_us")), num(r.get("aes_us"))))
     out.append("")
     return "\n".join(out)
 
@@ -54,8 +59,9 @@ def sig_table(label, rows):
     for v in SIG:
         r = rows.get(v)
         if r:
-            out.append("| %s | %d B | %d B | %.1f | %.1f | %.1f |"
-                       % (v, r["pk_bytes"], r["sig_bytes"], r["keygen_us"], r["sign_us"], r["verify_us"]))
+            out.append("| %s | %d B | %d B | %s | %s | %s |"
+                       % (v, r["pk_bytes"], r["sig_bytes"],
+                          num(r.get("keygen_us")), num(r.get("sign_us")), num(r.get("verify_us"))))
     out.append("")
     return "\n".join(out)
 
@@ -95,6 +101,7 @@ def main():
     rust_kex, rust_sig = load("rust")
     pi_kex, pi_sig = load("pi")
     java_kex, java_sig = load("java")
+    ossl_kex, ossl_sig = load("openssl-pi")
 
     iters = next(iter(rust_kex.values()))["iters"] if rust_kex else "-"
     hw = rust_kex.get("hybrid", {})
@@ -119,11 +126,13 @@ def main():
         kex_table("Rust di laptop", rust_kex),
         kex_table("Rust di Raspberry Pi 5", pi_kex),
         kex_table("Java di laptop", java_kex),
+        kex_table("OpenSSL 3.5.5 di Raspberry Pi 5", ossl_kex),
         "## Tanda tangan",
         "",
         sig_table("Rust di laptop", rust_sig),
         sig_table("Rust di Raspberry Pi 5", pi_sig),
         sig_table("Java di laptop", java_sig),
+        sig_table("OpenSSL 3.5.5 di Raspberry Pi 5", ossl_sig),
         "## Ukuran sertifikat X.509",
         "",
         "Diukur dengan OpenSSL 3.6.3, sertifikat self-signed dengan subjek sama.",
@@ -142,6 +151,13 @@ def main():
         "  karena X25519 di sini murni Rust tanpa akselerasi khusus ARM.",
         "- Beban tanda tangan ada di pengirim: sign 6.447 µs, verify 171 µs (38 kali).",
         "  Untuk V2X, tiap kendaraan yang menandatangani pesan periodik yang terbebani.",
+        "- Pembanding implementasi di Pi yang sama: OpenSSL 3.5.5 memberi kex hybrid",
+        "  756 µs dan tanda tangan ML-DSA 1.888 µs. Angka 6.447 µs sebelumnya memang",
+        "  spesifik crate RustCrypto, bukan batas perangkat.",
+        "- ML-KEM tetap lebih cepat dari X25519 di OpenSSL (284 µs vs 472 µs), jadi",
+        "  temuan itu bukan artefak library.",
+        "- AES-256-GCM OpenSSL 1,16 GB/s (0,9 µs per KiB) versus 19,9 µs di crate Rust,",
+        "  karena crate belum memakai instruksi AES bawaan ARMv8.",
         "- Pindah tanda tangan ke ML-DSA lebih mahal daripada pindah KEM:",
         "  satu signature 3.309 B vs 64 B, dan sertifikat sekitar 15 kali lebih besar.",
         "- AES-GCM tidak terpengaruh pilihan KEM, kuncinya tetap 32 byte.",
