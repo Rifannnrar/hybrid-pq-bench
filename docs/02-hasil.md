@@ -1,6 +1,6 @@
 # Hasil benchmark
 
-Digenerate otomatis oleh tools/render.py pada 2026-12-13 14:41.
+Digenerate otomatis oleh tools/render.py pada 2026-12-13 14:42.
 
 - Laptop: AMD Ryzen 3 5300U with Radeon Graphics, 7.1.5+kali-amd64
 - Raspberry Pi 5: 4 core, 4 GB, Debian 13, rustc 1.85.1
@@ -77,6 +77,10 @@ Diukur dengan OpenSSL 3.6.3, sertifikat self-signed dengan subjek sama.
   tapi biaya CPU-nya masih di bawah RTT jaringan 25 ms.
 - Di Raspberry Pi 5, kex hybrid 863 µs dan tanda tangan ML-DSA-65 6.447 µs,
   sekitar 6 kali lebih lambat dari laptop. Verifikasi tetap murah (171 µs).
+- Di Pi, ML-KEM justru lebih cepat dari X25519 untuk kex (265 µs vs 502 µs),
+  karena X25519 di sini murni Rust tanpa akselerasi khusus ARM.
+- Beban tanda tangan ada di pengirim: sign 6.447 µs, verify 171 µs (38 kali).
+  Untuk V2X, tiap kendaraan yang menandatangani pesan periodik yang terbebani.
 - Pindah tanda tangan ke ML-DSA lebih mahal daripada pindah KEM:
   satu signature 3.309 B vs 64 B, dan sertifikat sekitar 15 kali lebih besar.
 - AES-GCM tidak terpengaruh pilihan KEM, kuncinya tetap 32 byte.
