@@ -36,6 +36,10 @@ hanya nambah sekitar 170 us, jauh di bawah RTT jaringan. Yang jauh lebih mahal
 adalah pindah tanda tangan ke ML-DSA, karena satu signature 3309 byte dan
 sertifikatnya jadi sekitar 15 kali lebih besar.
 
+Di Raspberry Pi 5 angkanya masih wajar: kex hybrid 863 us, tapi tanda tangan
+ML-DSA-65 naik jadi 6.4 ms, sekitar 6 kali laptop. Verifikasinya tetap murah
+(171 us), jadi beban terberat ada di sisi pengirim.
+
 ## Cara jalan
 
 ```bash
@@ -107,8 +111,8 @@ hybrid-pq-bench/
   Yang sebanding adalah ukuran byte dan rasio antar varian di satu bahasa.
 - Sertifikat hybrid masih estimasi dari komponen asli, karena composite
   signature untuk X.509 baru sebatas draft IETF.
-- Baru diukur di satu mesin. Script untuk Raspberry Pi sudah ada, hasilnya
-  belum dimasukkan.
+- Diukur di laptop dan Raspberry Pi 5. Bagian Java tidak dijalankan di Pi
+  karena JDK-nya masih 21, sedangkan ML-KEM butuh JDK 24 ke atas.
 
 ## Referensi
 

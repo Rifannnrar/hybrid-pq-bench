@@ -1,0 +1,5 @@
+{"impl":"rust","variant":"x25519","iters":500,"wire_c2s":32,"wire_s2c":32,"keygen_us":114.50,"kex_us":502.57,"aes_us":19.84}
+{"impl":"rust","variant":"mlkem768","iters":500,"wire_c2s":1184,"wire_s2c":1088,"keygen_us":93.30,"kex_us":265.92,"aes_us":19.84}
+{"impl":"rust","variant":"hybrid","iters":500,"wire_c2s":1216,"wire_s2c":1120,"keygen_us":153.52,"kex_us":862.51,"aes_us":19.92}
+{"impl":"rust","kind":"sig","variant":"ecdsa-p256","iters":500,"keygen_us":340.36,"sign_us":408.63,"verify_us":673.39,"pk_bytes":65,"sig_bytes":64}
+{"impl":"rust","kind":"sig","variant":"ml-dsa-65","iters":500,"keygen_us":631.15,"sign_us":6446.78,"verify_us":170.98,"pk_bytes":1952,"sig_bytes":3309}

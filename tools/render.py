@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gabungkan results/*.jsonl + results/certs.json jadi docs/02-hasil.md."""
+"""Gabungkan results/*.jsonl dan results/certs.json jadi docs/02-hasil.md."""
 import json
 import platform
 import subprocess
@@ -17,16 +17,18 @@ SIG = ["ecdsa-p256", "ml-dsa-65"]
 def load(impl):
     path = RESULTS / (impl + ".jsonl")
     if not path.exists():
-        return [], []
-    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+        return {}, {}
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.startswith("{")]
     kex = {r["variant"]: r for r in rows if r.get("kind", "kex") == "kex"}
     sig = {r["variant"]: r for r in rows if r.get("kind") == "sig"}
     return kex, sig
 
 
-def kex_table(impl, rows):
+def kex_table(label, rows):
+    if not rows:
+        return ""
     out = [
-        "### " + impl,
+        "### " + label,
         "",
         "| varian | wire C→S | wire S→C | keygen (µs) | kex (µs) | AES-1KiB (µs) |",
         "|---|---|---|---|---|---|",
@@ -40,9 +42,11 @@ def kex_table(impl, rows):
     return "\n".join(out)
 
 
-def sig_table(impl, rows):
+def sig_table(label, rows):
+    if not rows:
+        return ""
     out = [
-        "### " + impl,
+        "### " + label,
         "",
         "| varian | public key | signature | keygen (µs) | sign (µs) | verify (µs) |",
         "|---|---|---|---|---|---|",
@@ -70,71 +74,74 @@ def cert_table():
         "| hybrid (estimasi) | %d B | %d B | %d B |"
         % (comp, ec["spki"] + pq["spki"], ec["sig"] + pq["sig"]),
         "",
-        "> Angka hybrid adalah **estimasi** dari komponen nyata (overhead TBS %d B), "
+        "> Angka hybrid adalah estimasi dari komponen asli (overhead TBS %d B), "
         "bukan sertifikat standar, karena composite signature X.509 masih draft."
         % c["overhead"],
         "",
     ])
 
 
-def main():
-    rust_kex, rust_sig = load("rust")
-    java_kex, java_sig = load("java")
-
-    cpu = "unknown"
+def cpu_name():
     try:
         for line in subprocess.run(["lscpu"], capture_output=True, text=True).stdout.splitlines():
             if line.startswith("Model name:"):
-                cpu = line.split(":", 1)[1].strip()
-                break
+                return line.split(":", 1)[1].strip()
     except Exception:
         pass
+    return "unknown"
+
+
+def main():
+    rust_kex, rust_sig = load("rust")
+    pi_kex, pi_sig = load("pi")
+    java_kex, java_sig = load("java")
 
     iters = next(iter(rust_kex.values()))["iters"] if rust_kex else "-"
     hw = rust_kex.get("hybrid", {})
     x = rust_kex.get("x25519", {})
-    ratio_wire = (hw.get("wire_c2s", 0) + hw.get("wire_s2c", 0)) / max(1, x.get("wire_c2s", 1) + x.get("wire_s2c", 1))
+    wire_ratio = (hw.get("wire_c2s", 0) + hw.get("wire_s2c", 0)) / max(1, x.get("wire_c2s", 1) + x.get("wire_s2c", 1))
 
-    doc = [
+    lines = [
         "# Hasil benchmark",
         "",
         "Digenerate otomatis oleh tools/render.py pada %s." % datetime.now().strftime("%Y-%m-%d %H:%M"),
         "",
-        "- CPU: " + cpu,
-        "- Kernel: " + platform.release(),
+        "- Laptop: " + cpu_name() + ", " + platform.release(),
+        "- Raspberry Pi 5: 4 core, 4 GB, Debian 13, rustc 1.85.1",
         "- Iterasi per pengukuran: " + str(iters),
         "",
-        "> Angka absolut Java dan Rust **tidak** apple-to-apple: Java lewat JCA",
-        "> (overhead provider + SecureRandom), Rust memanggil crate langsung.",
-        "> Yang bisa dibandingkan antar bahasa adalah **ukuran byte**; yang bermakna",
-        "> di dalam satu bahasa adalah **rasio** klasik vs PQ vs hybrid.",
+        "> Angka Java dan Rust tidak bisa dibandingkan langsung karena beda lapisan API.",
+        "> Java lewat JCA (ada overhead provider dan SecureRandom), Rust memanggil crate",
+        "> langsung. Yang sebanding adalah ukuran byte dan rasio antar varian.",
         "",
         "## Pertukaran kunci",
         "",
-        kex_table("Rust", rust_kex),
-        kex_table("Java", java_kex),
+        kex_table("Rust di laptop", rust_kex),
+        kex_table("Rust di Raspberry Pi 5", pi_kex),
+        kex_table("Java di laptop", java_kex),
         "## Tanda tangan",
         "",
-        sig_table("Rust", rust_sig),
-        sig_table("Java", java_sig),
-        "## Ukuran sertifikat X.509 nyata",
+        sig_table("Rust di laptop", rust_sig),
+        sig_table("Rust di Raspberry Pi 5", pi_sig),
+        sig_table("Java di laptop", java_sig),
+        "## Ukuran sertifikat X.509",
         "",
-        "Diukur dengan OpenSSL 3.6.3 (sertifikat self-signed, subjek sama).",
+        "Diukur dengan OpenSSL 3.6.3, sertifikat self-signed dengan subjek sama.",
         "",
         cert_table(),
         "## Interpretasi",
         "",
-        "- Handshake hybrid mengirim %.1f× byte dibanding X25519 murni "
-        "(%.0f B vs %.0f B), tapi hanya menambah ratusan mikrodetik CPU."
-        % (ratio_wire, hw.get("wire_c2s", 0) + hw.get("wire_s2c", 0),
+        "- Handshake hybrid mengirim %.1f kali byte X25519 murni (%d B vs %d B),"
+        % (wire_ratio, hw.get("wire_c2s", 0) + hw.get("wire_s2c", 0),
            x.get("wire_c2s", 0) + x.get("wire_s2c", 0)),
-        "- Biaya CPU PQ relatif kecil dibanding RTT jaringan: 25 ms RTT = 25.000 µs,",
-        "  sementara kex hybrid ±320 µs di Rust.",
-        "- Pindah tanda tangan ke ML-DSA jauh lebih mahal daripada pindah KEM:",
-        "  satu tanda tangan 3.309 B vs 64 B (ECDSA), dan sertifikat ±15× lebih besar.",
-        "- AES-GCM tidak terpengaruh pilihan KEM; kuncinya tetap 32 byte.",
+        "  tapi biaya CPU-nya masih di bawah RTT jaringan 25 ms.",
+        "- Di Raspberry Pi 5, kex hybrid 863 µs dan tanda tangan ML-DSA-65 6.447 µs,",
+        "  sekitar 6 kali lebih lambat dari laptop. Verifikasi tetap murah (171 µs).",
+        "- Pindah tanda tangan ke ML-DSA lebih mahal daripada pindah KEM:",
+        "  satu signature 3.309 B vs 64 B, dan sertifikat sekitar 15 kali lebih besar.",
+        "- AES-GCM tidak terpengaruh pilihan KEM, kuncinya tetap 32 byte.",
     ]
-    OUT.write_text("\n".join(doc) + "\n")
+    OUT.write_text("\n".join(lines) + "\n")
     print("wrote " + str(OUT.relative_to(ROOT)))
 
 
